@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gibi Digital UMC - Privacidade & IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Open+Sans:wght@400;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hq-red: #ff3d00;
+            --hq-yellow: #ffeb3b;
+            --hq-blue: #00d4ff;
+            --hq-black: #000;
+            --cor-fundo-gibi: #88b7d5; 
+            --angulo: -1.8deg;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0; padding: 0;
+            background-color: #1a1a1a;
+            background-image: radial-gradient(#333 10%, transparent 10%);
+            background-size: 20px 20px;
+            font-family: 'Open Sans', sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .fundo-animado {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            filter: blur(1px);
+        }
+
+        .circulo { width: 180px; height: 180px; border-radius: 50%; top: 15%; left: 5%; animation: flutuar 15s infinite ease-in-out; }
+        .quadrado { width: 140px; height: 140px; top: 65%; right: 10%; animation: flutuar 20s infinite ease-in-out reverse; }
+        .circulo-p { width: 80px; height: 80px; border-radius: 50%; top: 45%; right: 25%; animation: flutuar 12s infinite ease-in-out; }
+        .quadrado-p { width: 60px; height: 60px; top: 25%; left: 30%; animation: flutuar 18s infinite ease-in-out; }
+
+        @keyframes flutuar {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(40px, -30px) rotate(15deg); }
+        }
+
+        .header-area {
+            width: 100%; max-width: 900px;
+            display: flex; justify-content: center; padding: 30px 20px;
+            position: relative;
+        }
+
+        .title-card {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(2.2rem, 9vw, 3.8rem);
+            color: #fff; background: var(--hq-red);
+            padding: 8px 30px; border: 4px solid var(--hq-black);
+            box-shadow: 6px 6px 0 var(--hq-yellow);
+            transform: rotate(1deg);
+            z-index: 10;
+        }
+
+        .book-viewport {
+            width: 94%;
+            max-width: 800px;
+            aspect-ratio: 1 / 1.45;
+            position: relative;
+            perspective: 2500px;
+            transform: rotate(var(--angulo));
+            filter: drop-shadow(25px 25px 0px rgba(0,0,0,0.5));
+            margin-bottom: 110px;
+        }
+
+        .page {
+            width: 100%; height: 100%;
+            position: absolute;
+            background: #fff;
+            border: 5px solid var(--hq-black);
+            backface-visibility: hidden;
+            transform-origin: left center;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            overflow: hidden;
+        }
+
+        .page-front img {
+            width: 100%; height: 100%;
+            display: block; object-fit: fill; 
+        }
+
+        .page-back {
+            background-color: var(--cor-fundo-gibi);
+            transform: rotateY(180deg);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto auto auto;
+            gap: 0; padding: 0;
+            overflow-y: auto;
+        }
+
+        .info-box {
+            border: 2px solid var(--hq-black);
+            padding: 18px;
+            display: flex; flex-direction: column; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+
+        .info-box h2 {
+            font-family: 'Bangers', cursive;
+            font-size: 1.4rem; margin: 0 0 6px 0;
+            text-transform: uppercase; letter-spacing: 1px;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        .info-box p {
+            margin: 0; font-family: 'Open Sans', sans-serif;
+            font-size: 0.9rem; line-height: 1.25; font-weight: 800;
+            color: #1a1a1a; z-index: 2;
+        }
+
+        .icon-hq {
+            position: absolute; right: 8px; bottom: 8px;
+            font-size: 2.2rem; opacity: 0.5;
+            transform: rotate(-10deg); pointer-events: none; z-index: 1;
+        }
+
+        .box-1 { background: #fff; grid-column: span 2; background-image: radial-gradient(#ddd 12%, transparent 12%); background-size: 12px 12px; }
+        .box-2 { background: linear-gradient(135deg, var(--hq-yellow), #fdd835); }
+        .box-3 { background: linear-gradient(135deg, #e1f5fe, #b3e5fc); }
+        .box-4 { background: linear-gradient(135deg, #fffde7, #fff9c4); }
+        .box-5 { background: linear-gradient(135deg, var(--hq-blue), #00b0ff); }
+        .box-6 { background: var(--hq-red); grid-column: span 2; text-align: center; }
+        .box-6 h2, .box-6 p { color: #fff; text-shadow: 2px 2px 0 #000; }
+
+        .page-front.flipped { transform: rotateY(-180deg); }
+        .page-back.active { transform: rotateY(0deg); z-index: 5; }
+
+        .controls {
+            position: fixed; bottom: 25px;
+            display: flex; gap: 20px; z-index: 100;
+        }
+
+        .btn-hq {
+            font-family: 'Bangers', cursive;
+            padding: 12px 35px; font-size: 1.6rem;
+            cursor: pointer; background: var(--hq-yellow);
+            border: 4px solid var(--hq-black);
+            box-shadow: 5px 5px 0 var(--hq-black);
+            transition: 0.1s;
+        }
+
+        .btn-hq:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--hq-black); }
+
+        @media (max-width: 600px) {
+            .book-viewport { width: 95%; --angulo: -0.8deg; }
+            .info-box h2 { font-size: 1.1rem; }
+            .info-box p { font-size: 0.78rem; }
+            .shape { width: 70px; height: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fundo-animado">
+        <div class="shape circulo"></div>
+        <div class="shape quadrado"></div>
+        <div class="shape circulo-p"></div>
+        <div class="shape quadrado-p"></div>
+    </div>
+
+    <div class="header-area">
+        <div class="title-card">GIBI DIGITAL!</div>
+    </div>
+
+    <div class="book-viewport">
+        <div class="page page-front" id="page1">
+            <img src="mini-gibi.jpg.png" alt="Página 1">
+        </div>
+
+        <div class="page page-back" id="page2">
+            
+            <div class="info-box box-1">
+                <h2>Ciclo de Dados</h2>
+                <p>Seus dados são processados e usados recursivamente para treinar novos modelos de Machine Learning.</p>
+                <span class="icon-hq">⚙️</span>
+            </div>
+
+            <div class="info-box box-2">
+                <h2>Rastros Digitais</h2>
+                <p>A IA coleta biometria detalhada e padrões do seu comportamento diário.</p>
+                <span class="icon-hq">👤</span>
+            </div>
+
+            <div class="info-box box-3">
+                <h2>Sem Moralidade</h2>
+                <p>IAs não têm ética própria; elas apenas prevêem a próxima informação provável.</p>
+                <span class="icon-hq">🚫</span>
+            </div>
+
+            <div class="info-box box-4">
+                <h2>Alucinações</h2>
+                <p>Cuidado! A IA pode inventar fatos com aparência de verdade. Sempre verifique!</p>
+                <span class="icon-hq">🧠</span>
+            </div>
+
+            <div class="info-box box-5">
+                <h2>Proteção</h2>
+                <p>Use senhas fortes, verificação em dois fatores e desconfie de Deepfakes.</p>
+                <span class="icon-hq">🔒</span>
+            </div>
+
+            <div class="info-box box-6">
+                <h2>A PALAVRA FINAL É SUA!</h2>
+                <p>A tecnologia deve servir a você. Use sua inteligência humana primeiro.</p>
+                <span class="icon-hq" style="right: 45%; opacity: 0.3;">🚀</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-hq" onclick="voltar()">VOLTAR</button>
+        <button class="btn-hq" onclick="proximo()">PRÓXIMO</button>
+    </div>
+
+    <script>
+        const p1 = document.getElementById('page1');
+        const p2 = document.getElementById('page2');
+
+        function proximo() {
+            p1.classList.add('flipped');
+            p2.classList.add('active');
+        }
+
+        function voltar() {
+            p1.classList.remove('flipped');
+            p2.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
